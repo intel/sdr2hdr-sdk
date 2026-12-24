@@ -1,0 +1,8 @@
+{
+  "coeffs": 12,
+  "luma_bins": 8,
+  "grid_h": 16,
+  "grid_w": 16,
+  "input_size": 256,
+  "layout": "grid[coeff, luma_bin, row(gh), col(gw)]; coeff-major 3x4 affine row0=(a_rr,a_rg,a_rb,t_r) row1=(a_gr..) row2=(a_br..)"
+}
