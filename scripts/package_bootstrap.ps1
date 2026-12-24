@@ -137,7 +137,7 @@ or script execution process. Do not disable application-control protections.
 Setup downloads the archives pinned in package.json from VideoLAN, Gyan, and
 storage.openvinotoolkit.org. The OpenVINO 2026.4.1 archive includes the matching
 oneTBB 2021.13.3 binaries, so no separate oneTBB installer is needed. Setup
-verifies their SHA-512/SHA-256 hashes, and installs into a new sdr2hdr-apps sibling
+verifies their SHA-512/SHA-256 hashes, and installs into a new sdr2hdr-apps child
 folder. It preserves downloaded license/README files and never changes the
 original packages or system PATH. Cached archives are stored under
 LOCALAPPDATA\SDR2HDR\bootstrap-cache, outside this distributable folder.
@@ -149,7 +149,9 @@ silently replacing the download URL. A missing/changed archive fails closed.
 
 After setup:
 
-- VLC: sdr2hdr-apps\vlc-4.0.0-dev\run-hdr.bat MEDIA
+- VLC quality: sdr2hdr-apps\vlc-4.0.0-dev\run-hdr-quality.bat MEDIA
+- VLC balanced: sdr2hdr-apps\vlc-4.0.0-dev\run-hdr-balanced.bat MEDIA
+- VLC performance: sdr2hdr-apps\vlc-4.0.0-dev\run-hdr-performance.bat MEDIA
 - VLC logging: sdr2hdr-apps\vlc-4.0.0-dev\run-hdr-log.bat MEDIA
 - Converter: sdr2hdr-apps\sdr2hdr_convert_app\run.bat INPUT OUTPUT
 
