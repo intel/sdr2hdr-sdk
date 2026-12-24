@@ -1,0 +1,12 @@
+# Build output
+build/
+install/
+ov_cache/
+Release/
+
+# Logs / caches
+*.log
+sdr2hdr_cache/
+
+# OS
+.DS_Store

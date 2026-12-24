@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software in your research, please cite it using these metadata."
+type: software
+title: "SDR2HDR SDK"
+authors:
+  - family-names: "Jindal"
+    given-names: "Akshay"
+    orcid: "https://orcid.org/0000-0003-0557-0726"
+abstract: >-
+  A proof-of-concept research SDK for AI-based SDR-to-HDR video conversion
+  using ONNX models and OpenVINO, with a C ABI, a command-line converter,
+  and VLC plugins. Not intended for production use.
