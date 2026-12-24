@@ -61,7 +61,7 @@ function Get-Archive($Dependency, [string]$Name, [string]$Algorithm) {
     return $archive
 }
 
-function Expand-CheckedZip([string]$Archive, [string]$Destination) {
+function Expand-CheckedZip([string]$Archive, [string]$Destination, [string[]]$IncludePaths = @()) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $root = [IO.Path]::GetFullPath($Destination) + [IO.Path]::DirectorySeparatorChar
     $zip = [IO.Compression.ZipFile]::OpenRead($Archive)
@@ -76,6 +76,21 @@ function Expand-CheckedZip([string]$Archive, [string]$Destination) {
                 (($entry.ExternalAttributes -shr 16) -band 0xf000) -eq 0xa000) {
                 throw "Unsafe archive entry: $name"
             }
+        }
+        if ($IncludePaths.Count -gt 0) {
+            $include = @($IncludePaths | ForEach-Object { $_.Replace('/', '\').TrimEnd('\') })
+            foreach ($entry in $zip.Entries) {
+                if ($entry.Name.Length -eq 0) { continue }
+                $name = $entry.FullName.Replace('/', '\')
+                $selected = @($include | Where-Object {
+                    $name -eq $_ -or $name.StartsWith($_ + '\', [StringComparison]::OrdinalIgnoreCase)
+                })
+                if ($selected.Count -eq 0) { continue }
+                $entryPath = [IO.Path]::GetFullPath((Join-Path $root $name))
+                [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($entryPath)) | Out-Null
+                [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $entryPath)
+            }
+            return
         }
     } finally { $zip.Dispose() }
     [IO.Compression.ZipFile]::ExtractToDirectory($Archive, $Destination)
@@ -159,7 +174,9 @@ try {
     $runtimeExtract = Join-Path $scratch 'runtime-download'
     Expand-CheckedZip $vlcArchive $vlcExtract
     Expand-CheckedZip $ffmpegArchive $ffmpegExtract
-    Expand-CheckedZip $runtimeArchive $runtimeExtract
+    $runtimePaths = @($manifest.openvino.files | ForEach-Object { $_.path })
+    $runtimePaths += $manifest.openvino.licensingPath
+    Expand-CheckedZip $runtimeArchive $runtimeExtract $runtimePaths
     $runtimeFiles = @(foreach ($file in $manifest.openvino.files) {
         $source = Get-PackagePath $file.path $runtimeExtract
         Assert-Hash $source 'SHA256' $file.sha256
