@@ -6,7 +6,7 @@ The entire public surface is the single header [`inc/sdr2hdr.h`](../inc/sdr2hdr.
 ## 1. Link the SDK
 
 - Include `sdr2hdr.h`.
-- Link against `sdr2hdr` (`libsdr2hdr.so` / `sdr2hdr.dll` / `sdr2hdr.lib`).
+- Link against `sdr2hdr` (`sdr2hdr.dll` / `sdr2hdr.lib`).
 - Ship the OpenVINO Runtime libraries and the ONNX model with your app
   (see *Packaging* below).
 

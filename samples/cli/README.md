@@ -2,12 +2,12 @@
 
 Headless SDR video → HDR10 file converter. A portable reference integration of
 the SDK: it pipes frames through **ffmpeg** (decode SDR → process → encode HEVC
-HDR10), so it needs no platform video APIs and runs on Linux and Windows.
+HDR10), so it needs no platform video APIs. The sample is tested on Windows.
 
 For the prebuilt Windows sample, extract `sdr2hdr-samples.zip` from
 GitHub Releases and run `bootstrap.ps1` in the extracted package folder. Setup
-downloads pinned FFmpeg and OpenVINO/oneTBB binaries and creates a sibling
-`sdr2hdr-apps` folder. Run `sdr2hdr_convert_app\run.bat INPUT OUTPUT` inside it.
+downloads pinned FFmpeg and OpenVINO/oneTBB binaries and creates an
+`sdr2hdr-apps` folder inside the extracted package folder. Run `sdr2hdr_convert_app\run.bat INPUT OUTPUT` inside it.
 The GitHub payload does not contain those downloaded dependency binaries.
 The commands below describe direct SDK sample use after local setup or building.
 

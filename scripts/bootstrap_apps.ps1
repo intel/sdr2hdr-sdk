@@ -1,5 +1,5 @@
 param(
-    [string]$OutputDirectory = (Join-Path (Split-Path $PSScriptRoot -Parent) 'sdr2hdr-apps'),
+    [string]$OutputDirectory = (Join-Path $PSScriptRoot 'sdr2hdr-apps'),
     [string]$CacheDirectory = (Join-Path $env:LOCALAPPDATA 'SDR2HDR\bootstrap-cache'),
     [switch]$VerifyOnly,
     [switch]$DownloadOnly,
@@ -61,7 +61,7 @@ function Get-Archive($Dependency, [string]$Name, [string]$Algorithm) {
     return $archive
 }
 
-function Expand-CheckedZip([string]$Archive, [string]$Destination) {
+function Expand-CheckedZip([string]$Archive, [string]$Destination, [string[]]$IncludePaths = @()) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $root = [IO.Path]::GetFullPath($Destination) + [IO.Path]::DirectorySeparatorChar
     $zip = [IO.Compression.ZipFile]::OpenRead($Archive)
@@ -76,6 +76,21 @@ function Expand-CheckedZip([string]$Archive, [string]$Destination) {
                 (($entry.ExternalAttributes -shr 16) -band 0xf000) -eq 0xa000) {
                 throw "Unsafe archive entry: $name"
             }
+        }
+        if ($IncludePaths.Count -gt 0) {
+            $include = @($IncludePaths | ForEach-Object { $_.Replace('/', '\').TrimEnd('\') })
+            foreach ($entry in $zip.Entries) {
+                if ($entry.Name.Length -eq 0) { continue }
+                $name = $entry.FullName.Replace('/', '\')
+                $selected = @($include | Where-Object {
+                    $name -eq $_ -or $name.StartsWith($_ + '\', [StringComparison]::OrdinalIgnoreCase)
+                })
+                if ($selected.Count -eq 0) { continue }
+                $entryPath = [IO.Path]::GetFullPath((Join-Path $root $name))
+                [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($entryPath)) | Out-Null
+                [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $entryPath)
+            }
+            return
         }
     } finally { $zip.Dispose() }
     [IO.Compression.ZipFile]::ExtractToDirectory($Archive, $Destination)
@@ -128,10 +143,14 @@ if ($VerifyOnly) { return }
 $CacheDirectory = [IO.Path]::GetFullPath($CacheDirectory)
 $OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)
 $packageRoot = [IO.Path]::GetFullPath($PSScriptRoot).TrimEnd('\')
-foreach ($path in @($CacheDirectory, $OutputDirectory)) {
-    if ($path -eq $packageRoot -or $path.StartsWith($packageRoot + '\', [StringComparison]::OrdinalIgnoreCase)) {
-        throw 'Downloads and installed apps must be outside the distributable package folder.'
-    }
+$defaultOutput = Join-Path $packageRoot 'sdr2hdr-apps'
+if ($CacheDirectory -eq $packageRoot -or $CacheDirectory.StartsWith($packageRoot + '\', [StringComparison]::OrdinalIgnoreCase)) {
+    throw 'Downloads must be outside the distributable package folder.'
+}
+if ($OutputDirectory -eq $packageRoot -or
+    ($OutputDirectory.StartsWith($packageRoot + '\', [StringComparison]::OrdinalIgnoreCase) -and
+     $OutputDirectory.TrimEnd('\') -ne $defaultOutput)) {
+    throw 'Installed apps inside the package must use its sdr2hdr-apps folder.'
 }
 if (-not $DownloadOnly -and (Test-Path -LiteralPath $OutputDirectory)) {
     throw "Output already exists; choose a fresh -OutputDirectory: $OutputDirectory"
@@ -155,7 +174,9 @@ try {
     $runtimeExtract = Join-Path $scratch 'runtime-download'
     Expand-CheckedZip $vlcArchive $vlcExtract
     Expand-CheckedZip $ffmpegArchive $ffmpegExtract
-    Expand-CheckedZip $runtimeArchive $runtimeExtract
+    $runtimePaths = @($manifest.openvino.files | ForEach-Object { $_.path })
+    $runtimePaths += $manifest.openvino.licensingPath
+    Expand-CheckedZip $runtimeArchive $runtimeExtract $runtimePaths
     $runtimeFiles = @(foreach ($file in $manifest.openvino.files) {
         $source = Get-PackagePath $file.path $runtimeExtract
         Assert-Hash $source 'SHA256' $file.sha256
@@ -212,11 +233,13 @@ exit /b %errorlevel%
 @echo off
 setlocal
 cd /d "%~dp0"
-"%~dp0vlc.exe" --video-filter=sdr2hdr_hw --sdr2hdr-model="%~dp0models\quality.onnx" --sdr2hdr-device=AUTO --d3d11-hdr-mode=always %*
+"%~dp0vlc.exe" --video-filter=sdr2hdr_hw --sdr2hdr-model="%~dp0models\MODEL.onnx" --sdr2hdr-variant=MODEL --sdr2hdr-device=AUTO --d3d11-hdr-mode=always %*
 exit /b %errorlevel%
 '@
-    Set-Content -LiteralPath (Join-Path $vlc 'run-hdr.bat') -Value $hdrLauncher -Encoding ASCII
-    $logLauncher = $hdrLauncher.Replace('models\quality.onnx', 'models\balanced.onnx').Replace(
+    foreach ($tier in @('quality', 'balanced', 'performance')) {
+        Set-Content -LiteralPath (Join-Path $vlc "run-hdr-$tier.bat") -Value $hdrLauncher.Replace('MODEL', $tier) -Encoding ASCII
+    }
+    $logLauncher = $hdrLauncher.Replace('MODEL', 'balanced').Replace(
         '--d3d11-hdr-mode=always', '--d3d11-hdr-mode=always --sdr2hdr-logfile="%~dp0sdr2hdr.log" --sdr2hdr-title="%~nx1"')
     Set-Content -LiteralPath (Join-Path $vlc 'run-hdr-log.bat') -Value $logLauncher -Encoding ASCII
     $ffmpeg = Join-Path $cli 'bin\ffmpeg.exe'
@@ -282,7 +305,7 @@ exit /b %errorlevel%
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'package.json') -Destination (Join-Path $apps 'bootstrap-manifest.json')
     Move-Item -LiteralPath $apps -Destination $OutputDirectory
     Write-Host "Installed and checked: $OutputDirectory"
-    Write-Host 'Use vlc-4.0.0-dev\run-hdr.bat or sdr2hdr_convert_app\run.bat INPUT OUTPUT.'
+    Write-Host 'Use vlc-4.0.0-dev\run-hdr-quality.bat, run-hdr-balanced.bat, or run-hdr-performance.bat; converter: sdr2hdr_convert_app\run.bat INPUT OUTPUT.'
     Write-Host 'GPU/NPU playback still requires suitable hardware, drivers, and display testing.'
 } finally {
     if (Test-Path -LiteralPath $scratch) { Remove-Item -LiteralPath $scratch -Recurse -Force }

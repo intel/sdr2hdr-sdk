@@ -15,38 +15,28 @@ Files:
 - The SDR2HDR SDK built and installed (see the top-level `README.md`).
 - OpenVINO Runtime.
 - **VLC 4.x dev headers + `vlc-plugin.pc`** — from a VLC 4.0 SDK/nightly. The
-  distro `libvlccore-dev` and the MSYS2 `mingw-w64-x86_64-vlc` package are VLC
-  3.0.x and lack the 4.x module API. On Windows, use a VideoLAN **VLC 4.0.0-dev
+   MSYS2 `mingw-w64-x86_64-vlc` package is VLC
+   3.0.x and lacks the 4.x module API. On Windows, use a VideoLAN **VLC 4.0.0-dev
   win64 nightly** and set `PKG_CONFIG_PATH` to its `sdk/lib/pkgconfig`.
 - A **VLC 4.x** install to host the plugin (4.x is required for HDR output); its
   `libvlccore` must match the one you built against (libvlc ABI 12).
 
 ## 2. Build the plugin
 
-```bash
-source /opt/intel/openvino/setupvars.sh
-cmake -S sdr2hdr_sdk/samples/vlc -B sdr2hdr_sdk/samples/vlc/build \
-      -DSDR2HDR_SDK_DIR=$PWD/sdr2hdr_sdk/install \
-      -DCMAKE_BUILD_TYPE=Release
-cmake --build sdr2hdr_sdk/samples/vlc/build -j
-```
+Use the MinGW recipe in the [Windows build guide](../../doc/BUILD_WINDOWS.md) (Stage 2).
 
-Produces `libsdr2hdr_plugin.so` (Linux) / `libsdr2hdr_plugin.dll` (Windows),
+Produces `libsdr2hdr_plugin.dll`,
 built against the VLC 4.x module API.
 
 If `pkg_check_modules(vlc-plugin)` can't find the 4.x `.pc`, set
-`PKG_CONFIG_PATH` to the VLC 4.0 SDK's `sdk/lib/pkgconfig` first. On Windows use
-the MinGW recipe in `doc/BUILD_WINDOWS.md` (Stage 2).
+`PKG_CONFIG_PATH` to the VLC 4.0 SDK's `sdk/lib/pkgconfig` first.
 
 ## 3. Install & run
 
 Copy the plugin into VLC's `plugins/video_filter/` folder, then:
 
-```bash
-vlc --video-filter=sdr2hdr \
-    --sdr2hdr-model=/path/to/models/balanced.onnx \
-    --sdr2hdr-device=AUTO \
-    input.mp4
+```powershell
+.\vlc.exe --video-filter=sdr2hdr --sdr2hdr-model="models\balanced.onnx" --sdr2hdr-device=AUTO input.mp4
 ```
 
 `--sdr2hdr-device` accepts `AUTO` (NPU→iGPU→dGPU→CPU), `NPU`, `GPU`, or `CPU`.
@@ -56,8 +46,9 @@ Watch the VLC log (`-vv`) for `sdr2hdr: running on NPU (1920x1080)`.
 
 For the prebuilt Windows sample, extract `sdr2hdr-samples.zip` from
 GitHub Releases and run `bootstrap.ps1`. It downloads pinned VLC, FFmpeg, and
-OpenVINO/oneTBB archives and creates a sibling `sdr2hdr-apps` folder. No compiler
-is needed. Use `vlc-4.0.0-dev\run-hdr.bat MEDIA` inside that folder.
+OpenVINO/oneTBB archives and creates `sdr2hdr-apps` inside the extracted package folder.
+No compiler is needed. From `sdr2hdr-apps\vlc-4.0.0-dev`, run
+`run-hdr-quality.bat MEDIA`, `run-hdr-balanced.bat MEDIA`, or `run-hdr-performance.bat MEDIA`.
 
 The manual steps below are for local developer testing, not release packaging.
 
@@ -84,13 +75,6 @@ The manual steps below are for local developer testing, not release packaging.
 7. Test locally with the required GPU/NPU drivers and HDR display. Do not upload
    this assembled folder as a release asset; use `scripts/package_bootstrap.ps1`
    as described in [the Windows build guide](../../doc/BUILD_WINDOWS.md).
-
-### Linux
-
-For local testing, use a folder + wrapper script that sets
-`VLC_PLUGIN_PATH` to the bundled `plugins/` and `LD_LIBRARY_PATH` to the bundled
-OpenVINO libs, then launches `vlc --video-filter=sdr2hdr ...`. A Linux binary
-bundle is not part of the current Windows online-release plan.
 
 ## 5. HDR output fidelity (important)
 

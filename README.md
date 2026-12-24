@@ -56,18 +56,8 @@ sdr2hdr-sdk/
 
 ## Build
 
-Prerequisites: a C++17 compiler, CMake ≥ 3.16, and the **OpenVINO Runtime** dev
+Prerequisites: a C++17 compiler, CMake ≥ 3.16, and the [**OpenVINO Runtime**](https://www.intel.com/content/www/us/en/developer/articles/release-notes/openvino/2024-0.html) dev
 package (2024.0 or newer). The CLI sample also needs `ffmpeg`/`ffprobe` on `PATH`.
-
-```bash
-# Linux
-source /opt/intel/openvino/setupvars.sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build -j
-./build/sdr2hdr_minimal models/balanced.onnx            # synthetic smoke test
-./build/sdr2hdr_convert --tier quality --model models/quality.onnx \
-    --input clip.mp4 --output clip_hdr.mp4               # real conversion
-```
 
 ```powershell
 # Windows (Developer Command Prompt)
@@ -79,9 +69,9 @@ cmake --build build --config Release
 ## Samples
 
 For the Windows [CLI converter](samples/cli/README.md) and
-[VLC playback demo](samples/vlc/README.md), extract the
-`sdr2hdr-samples.zip` package and run this single command in PowerShell
-from the extracted package folder:
+[VLC playback demo](samples/vlc/README.md), download and extract the
+`sdr2hdr-samples.zip` package from the latest release and run this single
+command in PowerShell from the extracted package folder:
 
 ```powershell
 .\bootstrap.ps1
@@ -89,9 +79,10 @@ from the extracted package folder:
 
 Setup downloads hash-pinned VLC from VideoLAN, FFmpeg from Gyan's Windows build
 service, and OpenVINO (including oneTBB) from Intel, assembles the bundled SDK/plugins/models, and runs CPU smoke
-tests. It creates a new sibling `sdr2hdr-apps` folder without system installation
+tests. It creates a new `sdr2hdr-apps` folder inside the extracted package folder without system installation
 or compiling source. Microsoft runtime DLLs are already included in the package.
-Launch `sdr2hdr-apps\vlc-4.0.0-dev\run-hdr.bat MEDIA` or
+For VLC, run `run-hdr-quality.bat MEDIA`, `run-hdr-balanced.bat MEDIA`, or
+`run-hdr-performance.bat MEDIA` from `sdr2hdr-apps\vlc-4.0.0-dev`. For conversion, run
 `sdr2hdr-apps\sdr2hdr_convert_app\run.bat INPUT OUTPUT`. GPU/NPU playback requires
 suitable drivers and hardware. Source-build instructions are in the sample
 directories and [Windows build guide](doc/BUILD_WINDOWS.md).

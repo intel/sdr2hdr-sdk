@@ -14,7 +14,7 @@ if(MSVC)
 endif()
 
 # OpenVINO 2024+ (C++ runtime). Install the "OpenVINO Runtime" dev package and
-# either source setupvars.sh or pass -DOpenVINO_DIR=/path/to/runtime/cmake .
+# pass -DOpenVINO_DIR=<OpenVINO installation>/runtime/cmake .
 find_package(OpenVINO REQUIRED)
 
 # --- SDK shared library ----------------------------------------------------
