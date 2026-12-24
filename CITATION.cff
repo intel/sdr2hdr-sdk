@@ -2,6 +2,8 @@ cff-version: 1.2.0
 message: "If you use this software in your research, please cite it using these metadata."
 type: software
 title: "SDR2HDR SDK"
+doi: "10.5281/zenodo.25610462"
+url: "https://github.com/intel/sdr2hdr-sdk"
 authors:
   - family-names: "Jindal"
     given-names: "Akshay"
