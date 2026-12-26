@@ -114,6 +114,12 @@ The Performance tier instead calls `sdr2hdr_encode_grid` + applies the grid via
 `sdr2hdr_grid_shader` (GPU) or the CPU reference in `samples/cli`. See
 [doc/INTEGRATION.md](doc/INTEGRATION.md).
 
+## Supported Hardware
+
+Windows x64 with OpenVINO-compatible Intel CPU/GPU/NPU; non-Intel devices are unvalidated.
+VLC hardware playback requires Intel graphics; viewing HDR needs an HDR10 display with Windows HDR enabled. 
+Choose **quality** for visual quality, **balanced** as a playback starting point, or **performance** for lower compute/power cost.
+
 ## Licensing
 
 Copyright (c) 2026 Intel Corporation.
