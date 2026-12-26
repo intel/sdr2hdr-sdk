@@ -59,11 +59,13 @@ sdr2hdr-sdk/
 Prerequisites: a C++17 compiler, CMake ≥ 3.16, and the [**OpenVINO Runtime**](https://www.intel.com/content/www/us/en/developer/articles/release-notes/openvino/2024-0.html) dev
 package (2024.0 or newer). The CLI sample also needs `ffmpeg`/`ffprobe` on `PATH`.
 
-```powershell
-# Windows (Developer Command Prompt)
-"C:\Program Files (x86)\Intel\openvino\setupvars.bat"
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --config Release
+Run in a Visual Studio Developer Command Prompt (`cmd.exe`). Replace
+`[OpenVINO_InstallDir]` with your OpenVINO installation directory.
+
+```bat
+"[OpenVINO_InstallDir]\setupvars.bat"
+cmake -S . -B build
+cmake --build build --config Release -j
 ```
 
 ## Samples
@@ -111,6 +113,12 @@ sdr2hdr_destroy(ctx);                   // 4. at shutdown
 The Performance tier instead calls `sdr2hdr_encode_grid` + applies the grid via
 `sdr2hdr_grid_shader` (GPU) or the CPU reference in `samples/cli`. See
 [doc/INTEGRATION.md](doc/INTEGRATION.md).
+
+## Supported Hardware
+
+Windows x64 with OpenVINO-compatible Intel CPU/GPU/NPU; non-Intel devices are unvalidated.
+VLC hardware playback requires Intel graphics; viewing HDR needs an HDR10 display with Windows HDR enabled. 
+Choose **quality** for visual quality, **balanced** as a playback starting point, or **performance** for lower compute/power cost.
 
 ## Licensing
 

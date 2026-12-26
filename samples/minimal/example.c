@@ -47,6 +47,13 @@ int main(int argc, char** argv) {
     /* Synthetic SDR frame (BGRA8 horizontal gradient). */
     uint8_t*  in_buf  = (uint8_t*)malloc((size_t)W * H * 4);
     uint16_t* out_buf = (uint16_t*)malloc((size_t)W * H * 4 * sizeof(uint16_t));
+    if (!in_buf || !out_buf) {
+        fprintf(stderr, "frame allocation failed\n");
+        free(in_buf);
+        free(out_buf);
+        sdr2hdr_destroy(ctx);
+        return 1;
+    }
     for (uint32_t y = 0; y < H; ++y)
         for (uint32_t x = 0; x < W; ++x) {
             uint8_t v = (uint8_t)((x * 255) / W);

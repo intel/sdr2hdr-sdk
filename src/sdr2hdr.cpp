@@ -426,9 +426,11 @@ SDR2HDR_API sdr2hdr_status sdr2hdr_create(const sdr2hdr_desc* desc, sdr2hdr_cont
         const bool has_device_str = desc->struct_size >=
             offsetof(sdr2hdr_desc, device_str) + sizeof(desc->device_str);
         const char* dev_str = has_device_str ? desc->device_str : nullptr;
+#if defined(_WIN32) && defined(SDR2HDR_ENABLE_D3D11)
         const bool has_input_rgb = desc->struct_size >=
             offsetof(sdr2hdr_desc, input_rgb) + sizeof(desc->input_rgb);
         const bool want_rgb_in = has_input_rgb && desc->input_rgb != 0;
+#endif
         auto is_auto_str = [](const char* s) {
             return s && (s[0]=='A'||s[0]=='a') && (s[1]=='U'||s[1]=='u') &&
                         (s[2]=='T'||s[2]=='t') && (s[3]=='O'||s[3]=='o') && s[4]=='\0';
@@ -460,7 +462,15 @@ SDR2HDR_API sdr2hdr_status sdr2hdr_create(const sdr2hdr_desc* desc, sdr2hdr_cont
             // disk cache for GPU targets (recompiles each launch). NPU/CPU keep the
             // cache (NPU compiles are slow). Override with SDR2HDR_FORCE_CACHE=1.
             const bool is_gpu = ctx->device_name.rfind("GPU", 0) == 0;
+#ifdef _MSC_VER
+            char* force_cache = nullptr;
+            size_t force_cache_size = 0;
+            const bool force = _dupenv_s(&force_cache, &force_cache_size, "SDR2HDR_FORCE_CACHE") == 0 &&
+                               force_cache != nullptr;
+            std::free(force_cache);
+#else
             const bool force  = std::getenv("SDR2HDR_FORCE_CACHE") != nullptr;
+#endif
             if (is_gpu && !force) {
                 sdk_log(ctx, SDR2HDR_LOG_INFO,
                         "cache: disabled for GPU '%s' (blob-reload artifact); compiling fresh",
@@ -1434,7 +1444,7 @@ SDR2HDR_API sdr2hdr_status sdr2hdr_process_texture(sdr2hdr_context* ctx,
         return SDR2HDR_ERR_INFER;
     }
 #else
-    (void)in_texture; (void)out_texture;
+    (void)in_texture; (void)slice; (void)out_texture;
     return SDR2HDR_ERR_UNSUPPORTED;
 #endif
 }

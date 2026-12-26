@@ -42,16 +42,16 @@ SDR→HDR10 file converter `sdr2hdr_convert.exe`.
 > `-1073741515` (`0xC0000135`, DLL not found). Use cmd.exe, or import the env
 > into PowerShell (`cmd /c "setupvars.bat & set"` piped into `Set-Item env:`).
 
-Manual equivalent:
+Manual equivalent (replace `[OpenVINO_InstallDir]` with your installation directory):
 ```powershell
-cmake -S sdr2hdr_sdk -B sdr2hdr_sdk\build -DOpenVINO_DIR="C:\openvino\runtime\cmake" -DCMAKE_BUILD_TYPE=Release
-cmake --build sdr2hdr_sdk\build --config Release
+cmake -S sdr2hdr_sdk -B sdr2hdr_sdk\build -DOpenVINO_DIR="[OpenVINO_InstallDir]\runtime\cmake"
+cmake --build sdr2hdr_sdk\build --config Release -j
 ```
 
 Sanity check (optional) — run a sample against the model. Use **cmd.exe** so
 `setupvars.bat`'s PATH sticks for the process:
 ```bat
-"C:\openvino\setupvars.bat"
+"[OpenVINO_InstallDir]\setupvars.bat"
 sdr2hdr_sdk\build\Release\sdr2hdr_minimal.exe sdr2hdr_sdk\models\balanced.onnx
 ```
 
