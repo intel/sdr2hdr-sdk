@@ -59,11 +59,13 @@ sdr2hdr-sdk/
 Prerequisites: a C++17 compiler, CMake ≥ 3.16, and the [**OpenVINO Runtime**](https://www.intel.com/content/www/us/en/developer/articles/release-notes/openvino/2024-0.html) dev
 package (2024.0 or newer). The CLI sample also needs `ffmpeg`/`ffprobe` on `PATH`.
 
-```powershell
-# Windows (Developer Command Prompt)
-"C:\Program Files (x86)\Intel\openvino\setupvars.bat"
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --config Release
+Run in a Visual Studio Developer Command Prompt (`cmd.exe`). Replace
+`[OpenVINO_InstallDir]` with your OpenVINO installation directory.
+
+```bat
+"[OpenVINO_InstallDir]\setupvars.bat"
+cmake -S . -B build
+cmake --build build --config Release -j
 ```
 
 ## Samples
